@@ -32,12 +32,12 @@ jobs:
           mkdir -p app/src/main/assets
           curl -fsSL --retry 3 -o app/src/main/assets/selfie_segmenter.tflite \
             "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite"
-          curl -fsSL --retry 3 -o app/src/main/assets/squeezenet1.0-9.onnx \
-            "https://media.githubusercontent.com/media/onnx/models/main/validated/vision/classification/squeezenet/model/squeezenet1.0-9.onnx"
+          curl -fsSL --retry 3 -o app/src/main/assets/mobilenetv2-7.onnx \
+            "https://media.githubusercontent.com/media/onnx/models/main/validated/vision/classification/mobilenet/model/mobilenetv2-7.onnx"
           curl -fsSL --retry 3 -o app/src/main/assets/imagenet_labels.txt \
             "https://storage.googleapis.com/download.tensorflow.org/data/ImageNetLabels.txt"
           test "$(stat -c%s app/src/main/assets/selfie_segmenter.tflite)" -gt 100000
-          test "$(stat -c%s app/src/main/assets/squeezenet1.0-9.onnx)" -gt 1000000
+          test "$(stat -c%s app/src/main/assets/mobilenetv2-7.onnx)" -gt 10000000
           test "$(stat -c%s app/src/main/assets/imagenet_labels.txt)" -gt 5000
           ls -lh app/src/main/assets/
 
