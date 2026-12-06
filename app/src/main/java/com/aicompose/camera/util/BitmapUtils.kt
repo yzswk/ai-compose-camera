@@ -1,9 +1,12 @@
 package com.aicompose.camera.util
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.ImageFormat
 import android.graphics.Matrix
 import android.graphics.YuvImage
+import android.net.Uri
 import androidx.camera.core.ImageProxy
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
@@ -50,11 +53,26 @@ object BitmapUtils {
     }
 
     fun loadScaled(path: String, maxSize: Int): Bitmap? {
-        val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        android.graphics.BitmapFactory.decodeFile(path, opts)
+        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(path, opts)
         var sample = 1
         while (opts.outWidth / (sample * 2) > maxSize || opts.outHeight / (sample * 2) > maxSize) sample *= 2
-        val o = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
-        return android.graphics.BitmapFactory.decodeFile(path, o)
+        val o = BitmapFactory.Options().apply { inSampleSize = sample }
+        return BitmapFactory.decodeFile(path, o)
+    }
+
+    /** 从 content:// URI 加载并缩放（系统图库选择器返回的 URI，decodeFile 无效） */
+    fun loadScaledUri(ctx: Context, uri: Uri, maxSize: Int): Bitmap? {
+        return try {
+            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+            if (opts.outWidth <= 0 || opts.outHeight <= 0) return null
+            var sample = 1
+            while (opts.outWidth / (sample * 2) > maxSize || opts.outHeight / (sample * 2) > maxSize) sample *= 2
+            val o = BitmapFactory.Options().apply { inSampleSize = sample }
+            ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o) }
+        } catch (e: Exception) {
+            null
+        }
     }
 }

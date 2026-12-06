@@ -7,7 +7,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -61,7 +63,7 @@ fun EditScreen(
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
             bitmap = runCatching {
-                val bmp = BitmapUtils.loadScaled(uri.toString(), 2048) ?: return@runCatching null
+                val bmp = BitmapUtils.loadScaledUri(context, uri, 2048) ?: return@runCatching null
                 applyOrientation(bmp, uri, context)
             }.getOrNull()
         }
@@ -171,10 +173,12 @@ fun EditScreen(
                 .background(Color.Black.copy(alpha = 0.72f))
                 .padding(vertical = 10.dp)
         ) {
-            // 工具行
+            // 工具行（8 个按钮在窄屏会超出，改为可横向滚动，保证 AI分析/艺术字可达）
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 EditTool(Icons.Filled.RotateRight, "旋转") {
